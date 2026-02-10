@@ -1,0 +1,73 @@
+{
+  "kind": "build_request",
+  "title": "Persist new Google/email signups as clients and show them in Admin Clients list (no duplicates)",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "When a user completes a successful Google-based login/signup flow (or any email-based client signup flow already implemented), persist the user as a client record in backend storage so that the user appears in the Admin Dashboard \"Clients\" list.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Step 1: Google Login Ke Baad User Database Mein Save Karo",
+          "Jo gmail se account create kiya tha Vah admin clients main add nahin ho rahi please unhen admin clients list mein add karo jo bhi Gmail se create Karen ya sign up Karen"
+        ]
+      },
+      "acceptanceCriteria": [
+        "After a new Google-auth (or email) signup/login that creates a new user, an admin can immediately see that user in the Admin Dashboard → Clients table without manually adding them.",
+        "The stored client record includes at minimum: name/company name (if available), email/identifier (if available), mobile (if available), created timestamp, and a way to uniquely identify the client for subsequent admin actions."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Prevent duplicate client records from being created on subsequent logins: implement an explicit \"is new user\" check (or equivalent uniqueness guard) so that repeated logins for the same Google/email identity do not create additional client entries.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "isNewUser check karna zaroori hai warna har login par duplicate ban jayega."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Logging in multiple times with the same Google/email identity does not increase the number of client records in backend storage.",
+        "If a client record already exists for the identity, the backend reuses the existing record rather than creating a new one."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Ensure the Admin Dashboard \"Clients\" list is sourced from the same backend client storage that is populated by Google/email signups/logins, so that Google-created users are displayed in the table.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Step 2: Admin Panel Clients List Ko Same Collection Se Connect Karo"
+        ]
+      },
+      "acceptanceCriteria": [
+        "AdminClientsTable (frontend/src/components/admin/AdminClientsTable.tsx) displays users created via Google/email signup/login.",
+        "The React Query hook used by the Admin Clients list (useGetAllClients in frontend/src/hooks/useQueries.ts) fetches from the backend method that returns the same dataset that signup/login writes to.",
+        "All user-facing UI text related to this change is in English."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor in backend/main.mo (no additional backend services).",
+    "Do not edit files under frontend/src/components/ui or any immutable paths listed in SYSTEM_CONTEXT."
+  ],
+  "nonGoals": [
+    "Do not add or integrate WordPress plugins or WordPress user-role settings.",
+    "Do not implement third-party Google OAuth via external providers/APIs beyond what already exists in the project.",
+    "Do not change unrelated admin panels (Tracking, Revenue, Login History, MSG91, Geocoding, Export) except as needed to ensure the Clients list shows the correct data source."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}
